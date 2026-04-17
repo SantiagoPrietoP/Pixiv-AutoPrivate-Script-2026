@@ -1,0 +1,67 @@
+/**
+ * Wait for an element with a specific selector AND specific text content.
+ * This prevents clicking the wrong button (like "Edit Profile").
+ */
+async function waitElementWithText(selector, textToFind, timeout = 180000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`Timeout waiting for "${textToFind}"`));
+    }, timeout);
+
+    const interval = setInterval(() => {
+      // Get all elements that match the class
+      const elements = document.querySelectorAll(selector);
+      
+      // Loop through them to find the one with the correct text
+      for (const element of elements) {
+        if (element.textContent.includes(textToFind)) {
+          clearInterval(interval);
+          clearTimeout(timer);
+          resolve(element);
+          return;
+        }
+      }
+    }, 100);
+  });
+}
+
+async function toggleAllRestrict() {
+  console.log("toggleAllRestrict()");
+
+  // 1. Click "Edit bookmarks"
+  // We search for the class .sc-df60a24a-7 BUT verify it says "Edit bookmarks"
+  console.log('Wait "Edit bookmarks" button');
+  const editBookmarkElement = await waitElementWithText(".sc-df60a24a-7", "Edit bookmarks");
+  console.log('Click "Edit bookmarks" button');
+  editBookmarkElement.click();
+
+  // 2. Click "Select all"
+  console.log('Wait "Select all" button');
+  const selectAllElement = await waitElementWithText(".sc-b222bf7f-6", "Select all");
+  console.log('Click "Select all" button');
+  selectAllElement.click();
+
+  // 3. Click "Set as private"
+  console.log('Wait "Set as private" button');
+  const setPrivateElement = await waitElementWithText(".sc-487e14c9-1", "Set as private");
+  console.log('Click "Set as private" button');
+  setPrivateElement.click();
+}
+
+async function main() {
+  while (true) {
+    try {
+      await toggleAllRestrict();
+      // Wait 1 second before next batch
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    } catch (e) {
+      console.error(e);
+      break; // Stop if something breaks
+    }
+  }
+}
+
+// Run
+(async () => {
+  await main();
+})();
